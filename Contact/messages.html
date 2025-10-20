@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Contact Messages</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+    button {
+      cursor: pointer;
+      padding: 5px 10px;
+    }
+    #deleteAllBtn {
+      margin-bottom: 10px;
+      float: right;
+    }
+  </style>
+</head>
+<body>
+  <h1>Contact Messages</h1>
+
+  <!-- Delete All button -->
+  <button id="deleteAllBtn">Delete All</button>
+
+  <table id="messagesTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Message</th>
+        <th>Date</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7CDlxTVWdOeWGAWputUXGsVvb8Dmk8yo",
+      authDomain: "class-project-12c65.firebaseapp.com",
+      projectId: "class-project-12c65",
+      storageBucket: "class-project-12c65.appspot.com",
+      messagingSenderId: "195745376887",
+      appId: "1:195745376887:web:c8dc7c89e37bf774dd3472"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Load messages
+    async function loadMessages() {
+      const tableBody = document.querySelector("#messagesTable tbody");
+      tableBody.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "messages"));
+
+      querySnapshot.forEach((docItem) => {
+        const data = docItem.data();
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${data.name}</td>
+          <td>${data.email}</td>
+          <td>${data.message}</td>
+          <td>${new Date(data.date).toLocaleString()}</td>
+          <td><button class="delete-btn">Delete</button></td>
+        `;
+        tableBody.appendChild(row);
+
+        // Individual delete functionality
+        const deleteBtn = row.querySelector(".delete-btn");
+        deleteBtn.addEventListener("click", async () => {
+          if (confirm(`Delete message from ${data.name}?`)) {
+            try {
+              await deleteDoc(doc(db, "messages", docItem.id));
+              row.remove();
+              alert("Message deleted successfully!");
+            } catch (err) {
+              console.error("Error deleting message:", err);
+              alert("Could not delete message.");
+            }
+          }
+        });
+      });
+    }
+
+    loadMessages();
+
+    // Delete All functionality
+    const deleteAllBtn = document.getElementById("deleteAllBtn");
+    deleteAllBtn.addEventListener("click", async () => {
+      if (confirm("Are you sure you want to delete ALL messages?")) {
+        try {
+          const querySnapshot = await getDocs(collection(db, "messages"));
+          const deletePromises = [];
+          querySnapshot.forEach((docItem) => {
+            deletePromises.push(deleteDoc(doc(db, "messages", docItem.id)));
+          });
+          await Promise.all(deletePromises);
+          alert("All messages deleted!");
+          loadMessages(); // refresh table
+        } catch (err) {
+          console.error("Error deleting all messages:", err);
+          alert("Could not delete all messages.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

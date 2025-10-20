@@ -1,0 +1,75 @@
+<body>
+<link rel="stylesheet" href="contact.css">
+<section id="contact">
+  <h1>Contact Us</h1>
+  <p>Have questions or want to work with us? Fill out the form below!</p>
+
+  <form id="contactForm">
+    <table>
+      <tr>
+        <td><label for="name">Name:</label></td>
+        <td><input type="text" id="name" name="name" placeholder="Your Name"></td>
+      </tr>
+      <tr>
+        <td><label for="email">Email:</label></td>
+        <td><input type="email" id="email" name="email" placeholder="Your Email"></td>
+      </tr>
+      <tr>
+        <td><label for="message">Message:</label></td>
+        <td><textarea id="message" name="message" placeholder="Your Message"></textarea></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align:center;">
+          <button type="submit">Send Message</button>
+        </td>
+      </tr>
+    </table>
+  </form>
+</section>
+</body>
+	<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+  import { getFirestore, collection, addDoc } 
+  from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7CDlxTVWdOeWGAWputUXGsVvb8Dmk8yo",
+    authDomain: "class-project-12c65.firebaseapp.com",
+    projectId: "class-project-12c65",
+    storageBucket: "class-project-12c65.firebasestorage.app",
+    messagingSenderId: "195745376887",
+    appId: "1:195745376887:web:c8dc7c89e37bf774dd3472"
+  };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Handle form submission
+    const contactForm = document.getElementById("contactForm");
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      if (!name || !email || !message) {
+        alert("⚠️ Please fill out all fields!");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "messages"), { name, email, message, date: new Date().toISOString() });
+        alert("✅ Message sent successfully!");
+        contactForm.reset();
+      } catch (error) {
+        console.error("Error adding document: ", error);
+        alert("❌ Something went wrong. Check console for details.");
+      }
+    });
+  </script>

@@ -1,0 +1,33 @@
+body{
+    background-color: #fff6c7;
+}
+table,th,td{
+  border-style:Solid;
+  border-collapse:collapse;
+  text-align:center;
+  font-size:50px;
+  padding:20px;
+  color:a04531;
+  border-color:#a04531;
+  margin: 0 auto;
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color:#ffebbd;
+  box-shadow: 0 8px 6px rgba(0,0,0,0.1);
+}
+
+h1{
+  font-size:60px;
+  text-align:center;
+  padding-top:5%;
+color:#a04531;
+}
+
+table{
+  width:70%;
+}
+
+table #th1 {
+  width:20px
+}
