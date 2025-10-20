@@ -5,7 +5,8 @@ table,th,td{
   border-style:Solid;
   border-collapse:collapse;
   text-align:center;
-  font-size:50px;
+  font: size 30px;
+
   padding:20px;
   color:a04531;
   border-color:#a04531;
